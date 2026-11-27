@@ -87,8 +87,17 @@ app.listen(PORT, '0.0.0.0', () => {
 function friendlyError(err) {
   const msg = String(err?.message || err);
   if (err?.userMessage) return err.userMessage;
-  if (/API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
+  if (/free tier is not available/i.test(msg)) {
+    return 'Google no permite el nivel gratuito de Gemini en el proyecto de esta clave. Crea la clave con otra cuenta de Google o activa la facturación en https://aistudio.google.com/billing.';
+  }
+  if (/FREE_TIER_VERIFICATION_REQUIRED|verification/i.test(msg)) {
+    return 'Google pide verificar tu cuenta para usar el nivel gratuito. Entra en https://aistudio.google.com y completa la verificación.';
+  }
+  if (/API key not valid|API_KEY_INVALID/i.test(msg)) {
     return 'La clave de API de Gemini no es válida. Revisa GEMINI_API_KEY.';
+  }
+  if (/PERMISSION_DENIED|denied access/i.test(msg)) {
+    return 'Google denegó el acceso a Gemini para esta clave. Revisa el estado del proyecto en https://aistudio.google.com.';
   }
   if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
     return 'Se alcanzó el límite del nivel gratuito de Gemini. Espera un minuto e inténtalo de nuevo.';
